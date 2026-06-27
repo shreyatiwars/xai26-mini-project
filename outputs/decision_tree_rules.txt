@@ -1,19 +1,19 @@
-|--- coauth_topic__id81instance <= 0.50
-|   |--- coauth_topic__id31instance <= 0.50
-|   |   |--- coauth_topic__id78instance <= 0.50
+|--- CoauthTopic: id53instance <= 0.50
+|   |--- CoauthTopic: id65instance <= 0.50
+|   |   |--- CoauthTopic: id63instance <= 0.50
 |   |   |   |--- ProjTopic: id58instance <= 0.50
 |   |   |   |   |--- truncated branch of depth 2
 |   |   |   |--- ProjTopic: id58instance >  0.50
 |   |   |   |   |--- truncated branch of depth 2
-|   |   |--- coauth_topic__id78instance >  0.50
+|   |   |--- CoauthTopic: id63instance >  0.50
 |   |   |   |--- class: ComplexityMgmt
-|   |--- coauth_topic__id31instance >  0.50
-|   |   |--- coauth_topic__id109instance <= 0.50
+|   |--- CoauthTopic: id65instance >  0.50
+|   |   |--- CoauthTopic: id109instance <= 0.50
 |   |   |   |--- class: EfficientAlgo
-|   |   |--- coauth_topic__id109instance >  0.50
+|   |   |--- CoauthTopic: id109instance >  0.50
 |   |   |   |--- class: BusInfoComm
-|--- coauth_topic__id81instance >  0.50
-|   |--- ProjTopic: id106instance <= 0.50
+|--- CoauthTopic: id53instance >  0.50
+|   |--- CoauthTopic: id28instance <= 0.50
 |   |   |--- class: KnowledgeMgmt
-|   |--- ProjTopic: id106instance >  0.50
+|   |--- CoauthTopic: id28instance >  0.50
 |   |   |--- class: BusInfoComm

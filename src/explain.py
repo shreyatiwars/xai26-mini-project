@@ -20,6 +20,17 @@ import matplotlib.pyplot as plt
 import shap
 from lime.lime_tabular import LimeTabularExplainer
 
+# Larger, readable fonts for all plots (fixes tiny-text figures in the report)
+plt.rcParams.update({
+    "font.size":        14,
+    "axes.titlesize":   16,
+    "axes.labelsize":   14,
+    "xtick.labelsize":  12,
+    "ytick.labelsize":  12,
+    "figure.titlesize": 18,
+    "savefig.dpi":      200,
+})
+
 SHORT_LABEL = {
     "http://www.aifb.uni-karlsruhe.de/Forschungsgruppen/viewForschungsgruppeOWL/id1instance": "BusInfoComm",
     "http://www.aifb.uni-karlsruhe.de/Forschungsgruppen/viewForschungsgruppeOWL/id2instance": "EfficientAlgo",
@@ -39,6 +50,9 @@ def _readable(feature_names):
         elif f.startswith("pub_type__"):   out.append("PubType: "   + f.split("__")[1])
         elif f.startswith("pub_topic__"):  out.append("Topic: "     + f.split("__")[1][:28])
         elif f.startswith("proj_topic__"): out.append("ProjTopic: " + f.split("__")[1][:23])
+        elif f.startswith("coauth_topic__"): out.append("CoauthTopic: " + f.split("__")[1][:20])
+        elif f == "n_distinct_coauthors": out.append("# Co-authors")
+        elif f == "n_distinct_topics":    out.append("# Topics")
         else:                              out.append(f[:38])
     return out
 
@@ -54,35 +68,48 @@ def compute_shap(rf_model, X_test):
 
 def plot_shap_global(shap_arr, readable_names, class_names, output_dir):
     n_classes = len(class_names)
-    fig, axes = plt.subplots(1, n_classes, figsize=(6 * n_classes, 6), sharey=True)
-    if n_classes == 1:
-        axes = [axes]
-    for cls_idx, ax in enumerate(axes):
+    # 2x2 grid (instead of 1x4) gives each panel much more room; independent
+    # y-axes so every panel shows its OWN top features with readable labels.
+    ncols = 2
+    nrows = int(np.ceil(n_classes / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(16, 5.5 * nrows))
+    axes = np.array(axes).reshape(-1)
+
+    for cls_idx in range(n_classes):
+        ax = axes[cls_idx]
         mean_abs = np.abs(shap_arr[:, :, cls_idx]).mean(axis=0)
-        top_idx  = np.argsort(mean_abs)[-15:]
-        ax.barh([readable_names[i] for i in top_idx], mean_abs[top_idx], color="#4C72B0")
-        ax.set_title(f"Class: {class_names[cls_idx]}", fontsize=11)
+        top_idx  = np.argsort(mean_abs)[-10:]          # top 10 (was 15) -> less cramped
+        ax.barh([readable_names[i] for i in top_idx], mean_abs[top_idx],
+                color="#4C72B0")
+        ax.set_title(f"Class: {class_names[cls_idx]}", fontsize=16, pad=8)
         ax.set_xlabel("Mean |SHAP value|")
+        ax.tick_params(axis="y", labelsize=11)
+
+    # hide any unused panels
+    for j in range(n_classes, len(axes)):
+        axes[j].set_visible(False)
+
     fig.suptitle("SHAP — Global Feature Importance per Research Group",
-                 fontsize=13, y=1.01)
-    plt.tight_layout()
+                 fontsize=18, y=1.0)
+    plt.tight_layout(rect=[0, 0, 1, 0.98])
     path = os.path.join(output_dir, "shap_global_importance.png")
-    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.savefig(path, dpi=200, bbox_inches="tight")
     plt.close()
     print(f"Saved -> {path}")
 
 
 def plot_shap_beeswarm(shap_arr, X_test, readable_names, class_names,
                        dominant_cls, output_dir):
-    plt.figure(figsize=(10, 7))
+    plt.figure(figsize=(12, 9))
     shap.summary_plot(shap_arr[:, :, dominant_cls],
                       X_test.values.astype(float),
                       feature_names=readable_names,
-                      max_display=15, show=False, plot_type="dot")
-    plt.title(f"SHAP Beeswarm — Class: {class_names[dominant_cls]}", fontsize=12)
+                      max_display=12, show=False, plot_type="dot")
+    plt.title(f"SHAP Beeswarm — Class: {class_names[dominant_cls]}", fontsize=16)
+    plt.xlabel("SHAP value (impact on model output)", fontsize=14)
     plt.tight_layout()
     path = os.path.join(output_dir, "shap_beeswarm.png")
-    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.savefig(path, dpi=200, bbox_inches="tight")
     plt.close()
     print(f"Saved -> {path}")
 
@@ -94,15 +121,15 @@ def plot_shap_local(shap_arr, sample_idx, readable_names, class_names,
     top_feats, top_sv = [readable_names[i] for i in top_idx], sv[top_idx]
     colors  = ["#d73027" if v > 0 else "#4575b4" for v in top_sv]
 
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, ax = plt.subplots(figsize=(11, 6.5))
     ax.barh(top_feats, top_sv, color=colors)
     ax.axvline(0, color="black", linewidth=0.8)
     ax.set_xlabel("SHAP value  (red = supports class, blue = against)")
     ax.set_title(f"SHAP Local Explanation — {person_id}\n"
-                 f"Predicted: {class_names[dominant_cls]}", fontsize=11)
+                 f"Predicted: {class_names[dominant_cls]}", fontsize=15)
     plt.tight_layout()
     path = os.path.join(output_dir, "shap_local_example.png")
-    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.savefig(path, dpi=200, bbox_inches="tight")
     plt.close()
     print(f"Saved -> {path}")
     return top_feats, top_sv
@@ -133,15 +160,15 @@ def plot_lime_local(lime_weights, class_names, dominant_cls, person_id, output_d
     values = [w[1]      for w in lime_weights]
     colors = ["#d73027" if v > 0 else "#4575b4" for v in values]
 
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, ax = plt.subplots(figsize=(11, 6.5))
     ax.barh(labels, values, color=colors)
     ax.axvline(0, color="black", linewidth=0.8)
     ax.set_xlabel("LIME weight  (red = supports class, blue = against)")
     ax.set_title(f"LIME Local Explanation — {person_id}\n"
-                 f"Predicted: {class_names[dominant_cls]}", fontsize=11)
+                 f"Predicted: {class_names[dominant_cls]}", fontsize=15)
     plt.tight_layout()
     path = os.path.join(output_dir, "lime_local_example.png")
-    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.savefig(path, dpi=200, bbox_inches="tight")
     plt.close()
     print(f"Saved -> {path}")
 
@@ -159,26 +186,28 @@ def plot_shap_lime_comparison(shap_top_feats, shap_top_sv, lime_weights,
     lime_feats  = [w[0][:35] for w in lime_weights[:10]]
     lime_norm   = normalise([w[1] for w in lime_weights[:10]])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17, 7))
 
     ax1.barh(shap_feats, shap_norm,
              color=["#d73027" if v > 0 else "#4575b4" for v in shap_norm])
     ax1.axvline(0, color="black", linewidth=0.8)
-    ax1.set_title("SHAP (normalised)", fontsize=12)
+    ax1.set_title("SHAP (normalised)", fontsize=16)
     ax1.set_xlabel("Normalised SHAP value")
+    ax1.tick_params(axis="y", labelsize=12)
 
     ax2.barh(lime_feats, lime_norm,
              color=["#d73027" if v > 0 else "#4575b4" for v in lime_norm])
     ax2.axvline(0, color="black", linewidth=0.8)
-    ax2.set_title("LIME (normalised)", fontsize=12)
+    ax2.set_title("LIME (normalised)", fontsize=16)
     ax2.set_xlabel("Normalised LIME weight")
+    ax2.tick_params(axis="y", labelsize=12)
 
     fig.suptitle(
         f"SHAP vs LIME — {person_id}  |  Class: {class_names[dominant_cls]}",
-        fontsize=11)
-    plt.tight_layout()
+        fontsize=18)
+    plt.tight_layout(rect=[0, 0, 1, 0.97])
     path = os.path.join(output_dir, "shap_lime_comparison.png")
-    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.savefig(path, dpi=200, bbox_inches="tight")
     plt.close()
     print(f"Saved -> {path}")
 
