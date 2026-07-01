@@ -7,17 +7,19 @@ Paderborn University, Summer 2026
 Pipeline:
   1. Load data
   2. Data analysis  (6 plots)
-  3. Preprocess: RDF -> tabular (219 features)
+  3. Preprocess: RDF -> tabular (370 features)
   4. Train: Random Forest, Decision Tree, Logistic Regression
   5. Evaluate on train/test
   6. Explain: SHAP + LIME, comparison plot, Jaccard agreement
   7. Decision tree rules (interpretable baseline)
 """
 
-import os, sys, warnings
-import numpy as np
+import os
+import sys
+import warnings
 import pandas as pd
-import matplotlib; matplotlib.use("Agg")
+import matplotlib
+matplotlib.use("Agg")
 
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier, export_text
@@ -66,7 +68,7 @@ def run_model_training(X_train, X_test, y_train, y_test, int_to_label):
 
     class_names = [SHORT_LABEL.get(int_to_label[i], str(i))
                    for i in sorted(int_to_label.keys())]
-    print(f"\nDetailed report — Random Forest (test set):")
+    print("\nDetailed report — Random Forest (test set):")
     print(classification_report(y_test, trained["Random Forest"].predict(X_test),
                                  target_names=class_names))
 

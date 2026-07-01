@@ -18,7 +18,7 @@ Binary columns appearing in fewer than MIN_COL_SUPPORT persons are dropped.
 
 import os as _os
 import pandas as pd
-from rdflib import Graph, URIRef
+from rdflib import URIRef
 from collections import defaultdict, Counter
 
 DATA_DIR = _os.path.join(_os.path.dirname(__file__), "..", "aifb-hetero")
@@ -73,12 +73,12 @@ def build_feature_matrix(g, person_uris):
 
         # 3-hop: topics that this person's co-authors publish on (one-hot)
         coauthor_topics = Counter()
-        for coauth in coauthors:
+        for coauth in sorted(coauthors):
             cnode = URIRef(coauth)
             for _, _, cpub in g.triples((cnode, PRED_PUBLICATION, None)):
                 for _, _, t in g.triples((cpub, PRED_IS_ABOUT, None)):
                     coauthor_topics[_short(str(t))] += 1
-        for t in coauthor_topics:
+        for t in sorted(coauthor_topics):
             row[f"coauth_topic__{t}"] = 1
 
         row["n_distinct_coauthors"] = len(coauthors)

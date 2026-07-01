@@ -1,0 +1,4 @@
+[flake8]
+max-line-length = 130
+extend-ignore = E221, E271, E272, E402, E701, E231, E127, W503
+exclude = .ipynb_checkpoints, __pycache__, .git
