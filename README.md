@@ -150,8 +150,7 @@ xai26-mini-project/
 
 ## Setup
 
-Requires **Python 3.9+** (recommended for a recent `shap`; also runs on 3.7 via the
-version-proof SHAP wrapper in `explain.py`).
+Requires **Python 3.9+** (recommended for a recent `shap`;
 
 ```bash
 conda create -n xai26-mini python=3.9
