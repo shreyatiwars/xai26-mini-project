@@ -6,7 +6,6 @@ groups they belong to, then explains *why* using TreeSHAP and LIME and compares 
 methods quantitatively.
 
 **Course:** Explainable AI (XAI) Mini-Project — Summer Semester 2026
-**Institution:** Paderborn University
 **Supervisor:** Dr. Stefan Heindorf
 **Team:** Srajan Sharma, Shreya Tiwari, Rachana Kundapur Ramesh
 
