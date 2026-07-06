@@ -84,9 +84,9 @@ Final metrics (fixed seeds, deterministic feature order):
 
 | Model | Train accuracy | Test accuracy |
 |-------|:--------------:|:-------------:|
-| **Random Forest** (`max_depth=4`) | 0.8857 | **0.8889** |
-| Decision Tree (`max_depth=5`) | 0.9214 | 0.8611 |
-| Logistic Regression | 0.9286 | 0.8889 |
+| **Random Forest** (`max_depth=4`) | 0.886 | **0.889** |
+| Decision Tree (`max_depth=5`) | 0.921 | 0.861 |
+| Logistic Regression | 0.929  | 0.889 |
 
 **Random Forest** is the primary model: it matches the best test accuracy while having a
 near-zero train–test gap (least overfitting) and is directly compatible with TreeSHAP.
@@ -176,9 +176,7 @@ All artefacts are written to `outputs/` (six EDA plots, five SHAP/LIME plots,
 
 ## Report
 
-The written report (Springer LNCS format) is maintained separately in Overleaf. To compile,
-the figures from `outputs/` are placed in a `figures/` subfolder referenced by the
-`\includegraphics` paths.
+The written report (Springer LNCS format) is maintained separately in Overleaf. 
 
 ---
 
